@@ -191,7 +191,8 @@ function toRom(t){ t=hira(t); let r='',dbl=false; for(let i=0;i<t.length;){ if(t
 let E=[],keys=[],hay=[],nCore=0,byForm=null,dictP=null,extraP=null,exP=null,ready=false;
 /* файлы словаря лежат в памяти устройства; из интернета берём только то, чего там ещё нет */
 const STORE='slovar-dict', url=f=>new URL('dict/'+f+'?v='+FILES[f][0],location.href).href;
-async function grab(f){ let c=null; try{c=await caches.open(STORE); const h=await c.match(url(f)); if(h)return h}catch{} const r=await fetch(url(f)); if(!r.ok)throw 0; if(c)await c.put(url(f),r.clone()).catch(()=>{}); return r }
+const fly={}; const grab=f=>(fly[f]??=grab0(f).finally(()=>{delete fly[f]})).then(r=>r.clone()); /* один файл не качаем дважды */
+async function grab0(f){ let c=null; try{c=await caches.open(STORE); const h=await c.match(url(f)); if(h)return h}catch{} const r=await fetch(url(f)); if(!r.ok)throw 0; if(c)await c.put(url(f),r.clone()).catch(()=>{}); return r }
 async function getJson(f){ const p=Object.keys(FILES).filter(x=>x.startsWith(f.replace('.json','-'))); if(!p.length)return (await grab(f)).json(); const a=[]; for(const x of p)for(const l of await (await grab(x)).json())a.push(l); return a }
 const rest=()=>new Promise(r=>setTimeout(r,0));
 async function addLines(a,ru){ for(let i=0;i<a.length;i++){ const l=a[i]; E.push(l); const c=l.indexOf('\t',l.indexOf('\t')+1); keys.push(hira(' '+l.slice(0,c).replace('\t',' ')+' '));
@@ -343,18 +344,18 @@ $('file').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!
 /* хранение словаря на устройстве */
 const off=$('off'), say=(...p)=>{ off.hidden=!p.length; off.replaceChildren(...p.map(x=>typeof x==='string'?el('p','',x):x)) };
 const home=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-let keeping=false;
+let keeping=false; const swP='serviceWorker' in navigator?navigator.serviceWorker.register('sw.js').then(()=>true,()=>false):Promise.resolve(false);
 async function keepAll(){ if(keeping)return; keeping=true; const mb=n=>(n/1e6).toFixed(0), all=Object.values(FILES).reduce((a,x)=>a+x[1],0); let c;
   try{ if(!('serviceWorker' in navigator)||!window.caches)throw 0; c=await caches.open(STORE) }catch{ say('Этот браузер не умеет хранить словарь. Откройте страницу в Safari, Chrome или Edge.'); keeping=false; return }
   let have=0; const need=[]; for(const f in FILES)(await c.match(url(f)))?have+=FILES[f][1]:need.push(f);
   try{ const bar=el('progress'); bar.max=all; for(const f of need){ bar.value=have; say('Сохраняю словарь на устройство: '+mb(have)+' из '+mb(all)+' МБ. Не закрывайте страницу.',bar); await grab(f); if(!await c.match(url(f)))throw Error('full'); have+=FILES[f][1] }
-    await navigator.serviceWorker.ready; const ok=new Set(Object.keys(FILES).map(url)); for(const r of await c.keys())if(!ok.has(r.url))await c.delete(r);
+    if(!await swP)throw Error('sw'); await navigator.serviceWorker.ready; const ok=new Set(Object.keys(FILES).map(url)); for(const r of await c.keys())if(!ok.has(r.url))await c.delete(r);
     navigator.storage?.persist?.().catch(()=>{});
     if(home)need.length?say('Готово. Словарь работает без интернета.'):say(); else say('Готово. Словарь сохранён и открывается без интернета.',IOS?'Чтобы появилась иконка: внизу Safari нажмите «Поделиться», затем «На экран „Домой“». Потом один раз откройте иконку при включённом интернете.':'Чтобы появилась иконка: нажмите значок установки справа в адресной строке Chrome или Edge.') }
-  catch(e){ const b=btn('Продолжить',()=>keepAll(),'main'); say(e?.message==='full'?'Не хватает места на устройстве. Освободите около 100 МБ и продолжите.':'Словарь сохранён не полностью: '+mb(have)+' из '+mb(all)+' МБ. Нужен интернет.',b) } keeping=false }
+  catch(e){ const b=btn('Продолжить',()=>keepAll(),'main'); say(e?.message==='sw'?'Словарь скачан, но браузер не разрешил открывать его без интернета. Обновите страницу или откройте её в Safari, Chrome или Edge.':e?.message==='full'?'Не хватает места на устройстве. Освободите около 100 МБ и продолжите.':'Словарь сохранён не полностью: '+mb(have)+' из '+mb(all)+' МБ. Нужен интернет.',b) } keeping=false }
 addEventListener('online',keepAll);
 drawTerms(); tab('dic');
-(async()=>{ try{await navigator.serviceWorker?.register('sw.js')}catch{} await loadDict(); await extraP; keepAll() })();
+loadDict().then(keepAll);
 }
 </script>
 </body>
