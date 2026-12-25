@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Японский словарь</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Японско-русский словарь, который работает без интернета.">
+<meta name="theme-color" content="#b51f33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Словарь">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf3f3,#1a1012);--card:light-dark(#fff,#281a1d);--ink:light-dark(#221618,#f8eded);--soft:light-dark(#6d5a5d,#c9aeb1);--line:light-dark(#ecdcdd,#463136);--ai:light-dark(#b51f33,#a9233a);--field:light-dark(#f7e6e7,#321f23);--link:light-dark(#a81a2e,#ffa5b0);--red:light-dark(#221618,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--ai);border-color:var(--ai);color:#fff;font-weight:600}
+button.quiet{border-color:transparent;background:none;color:var(--link)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text],textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{resize:vertical}
+header{background:var(--ai);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px max(16px,calc((100% - 900px)/2))}
+h1{font-size:20px;line-height:1.1;margin:0 auto 0 0;font-weight:700}
+header button{background:none;border:0;border-radius:0;color:#fff;border-bottom:3px solid transparent;padding:8px 4px}
+header :focus-visible{outline-color:#fff}header button[aria-selected=true]{border-color:#fff;font-weight:600}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.in{max-width:900px;margin:0 auto;padding:16px}
+#note{background:var(--field);padding:10px max(16px,calc((100% - 900px)/2));display:flex;gap:12px;align-items:center}
+#note span{flex:1}
+.say{border-bottom:1px solid var(--line);padding:14px 4px}.say .ru,.say .ja{cursor:pointer}
+.say .ru{display:block;font-size:21px;line-height:1.38;overflow-wrap:anywhere}
+.say .ja{display:block;color:var(--soft);font-size:15px;margin-top:5px;overflow-wrap:anywhere}
+.say .who{display:block;font-size:14px;color:var(--soft);margin-bottom:3px}
+.say.draft .ru{opacity:.65}
+#help{background:var(--field);border-radius:14px;padding:18px;margin:12px 0}#help h2{font-size:22px;line-height:1.15;margin:0 0 10px}#help h3{font-size:17px;margin:16px 0 4px}#help p{margin:0 0 10px}#help code{display:block;overflow-wrap:anywhere;font-size:14px;margin:8px 0;user-select:all;-webkit-user-select:all}
+#dictBox p{margin:0 0 8px;font-size:15px}#dict{resize:none;flex:1;height:44px}#dictBox div{display:flex;gap:8px}body.dic footer .row,body.dic.has #dictBox p{display:none}
+#live{color:var(--soft);font-size:18px;padding:14px 4px;min-height:54px;overflow-wrap:anywhere}
+#empty{padding:6vh 0 20px;max-width:560px}
+#empty h2,.h{font-size:32px;line-height:1.08;margin:0 0 14px;font-weight:700}
+#empty p{margin:0 0 12px}
+footer{border-top:1px solid var(--line);background:var(--field);padding:10px max(16px,calc((100% - 900px)/2)) max(10px,env(safe-area-inset-bottom))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mic{flex:1 1 160px;min-height:56px;font-size:18px;border-radius:28px}
+#mic.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#typed{margin-top:10px;display:flex;gap:8px}
+#typed input{flex:1}
+#drop{background:var(--field);border:2px dashed var(--ai);border-radius:14px;padding:20px;margin-bottom:24px}
+#drop p{margin:0 0 12px}
+#drop.over{background:var(--line)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.pick{display:inline-flex;align-items:center;min-height:44px;background:var(--ai);color:#fff;border-radius:10px;padding:8px 18px;font-weight:600;cursor:pointer}
+#file:focus-visible+.pick{outline:3px solid var(--red);outline-offset:2px}
+progress{width:100%;accent-color:var(--ai)}
+h2.sub{font-size:22px;margin:26px 0 8px;line-height:1.15}
+.term{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px 12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.term b{font:600 18px/1.3 "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+.term small{display:block;color:var(--soft);font-size:14px;font-weight:400}
+.term .acts{display:flex;gap:4px}
+.term .acts button{padding:8px 10px}
+@media(min-width:900px){#bar{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:12px;align-items:center}#typed{margin:0}#dictBox{grid-column:1/-1}.say .ru{font-size:24px}#bar .row:last-child{flex-direction:column;gap:0;align-items:flex-end}#bar .row:last-child button{min-height:32px;padding:2px 8px}}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 24px));max-height:92%;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 12px;font-size:22px}
+dialog label.f{display:block;margin:0 0 12px;font-size:15px}
+@media(max-width:600px){.term{grid-template-columns:minmax(0,1fr) auto}.term .edit{grid-column:1/-1;grid-row:2}header{flex-wrap:nowrap;gap:12px;padding-block:2px}h1{font-size:17px}header button{white-space:nowrap;font-size:15px}.say .ru{font-size:20px}footer .row{gap:8px;flex-wrap:nowrap}#typed{margin-top:8px}#copy,#dictB{font-size:14px;white-space:nowrap;padding-inline:0}}
+.w{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--card);border:1px solid var(--line);border-bottom-width:0;padding:0 14px 0 0}
+.w:first-child{border-radius:14px 14px 0 0}.w:last-child{border-bottom-width:1px;border-radius:0 0 14px 14px}.w:only-child{border-radius:14px}
+.w .go{border:0;background:none;border-radius:inherit;text-align:left;padding:12px 14px 12px 18px;display:block;width:100%}
+.w .hd{display:block;font:400 30px/1.25 "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;overflow-wrap:anywhere}.w .rd{display:block;color:var(--link);font-weight:600;overflow-wrap:anywhere}.w .tr{display:block;overflow-wrap:anywhere}.w .ex{font-size:20px}
+.tag{display:inline-block;font-size:13px;color:var(--soft);background:var(--field);border-radius:6px;padding:0 7px;margin:2px 4px 0 0}
+.plus{width:48px;min-height:48px;padding:0;border-radius:13px;background:var(--ai);border-color:var(--ai);color:#fff;font-size:28px;line-height:1}.plus.in{background:var(--card);color:var(--link);font-size:20px}
+#sb{background:var(--ai);padding:4px max(16px,calc((100% - 900px)/2)) 12px;position:relative}#sb div{position:relative}#q{border-color:transparent;min-height:50px;font-size:18px;padding-right:52px}#qx{position:absolute;right:3px;top:3px;border:0;background:none;width:44px;font-size:22px;padding:0;color:var(--link)}
+#dic{display:flex;flex-direction:column;overflow:hidden}#dic>.sc{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.cen{text-align:center}.big{font:400 clamp(56px,var(--fs,24vw),132px)/1.12 "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;margin:8px 0 4px;overflow-wrap:anywhere}.kana{font-size:26px;color:var(--link);font-weight:600;line-height:1.3}.mean{font-size:21px;line-height:1.4;max-width:600px;margin:10px auto;overflow-wrap:anywhere}.mean ol{text-align:left;margin:0;padding-left:26px}
+.bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}.bts button{border-radius:24px;min-height:48px;padding:8px 20px;color:var(--link);border-color:var(--link)}.bts button.main{color:#fff;border-color:var(--ai)}
+.nav{display:flex;align-items:center;justify-content:space-between;color:var(--soft)}.nav button{font-size:17px}
+#ks{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 auto 18px;max-width:420px}#ks svg{display:block;width:100%;max-width:340px;margin:0 auto}#ks .g{stroke:var(--line);stroke-width:.6;stroke-dasharray:3 3}#ks .p{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke:var(--line)}#ks .p.on{stroke:var(--ink)}#ks .p.now{stroke:var(--link)}#ks text{font-size:7px;fill:var(--link)}#ks .pk button{font-size:22px;min-width:48px;padding:4px}#ks .pk [aria-pressed=true]{border-color:var(--link);border-width:2px}
+@media(prefers-reduced-motion:no-preference){#ks .now.mv{stroke-dasharray:1;animation:st .6s linear both}@keyframes st{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+@media(max-width:600px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header{justify-content:space-around}header button{font-size:16px!important}}
+
+#off{background:var(--field);border-radius:14px;padding:14px 16px;margin:20px 0}#off p{margin:0 0 8px}#off p:last-child{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Японский словарь</h1>
+  <button id="tabDict" role="tab" aria-selected="true">Словарь</button>
+  <button id="tabTerms" role="tab" aria-selected="false">Мои слова <span id="cnt"></span></button>
+</header>
+<div id="note" role="status" hidden><span></span><button class="quiet" id="noteX">Понятно</button></div>
+<main id="dic">
+  <div id="sb"><div><input type="text" id="q" placeholder="По-русски, 日本語, かな, zaiko" aria-label="Найти слово" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="qx" aria-label="Очистить поиск" hidden>✕</button></div></div>
+  <div class="sc" id="listV"><div class="in">
+    <p id="dSt" role="status" hidden></p>
+    <div id="res"></div>
+    <div class="row" style="margin-top:14px"><button id="more" hidden>Ещё варианты</button><button id="ask" hidden></button></div>
+    <section id="home"><div id="off" role="status" hidden></div><h2 class="sub" id="recT" hidden>Недавние слова</h2><div id="rec"></div>
+      <p id="hint">Начните вводить слово. Самые употребительные варианты стоят первыми.</p>
+      <p style="font-size:14px;color:var(--soft);margin-top:32px">Слова: JMdict и KANJIDIC2, <a href="https://www.edrdg.org/edrdg/licence.html" style="color:inherit">EDRDG</a>, CC BY-SA 4.0. Порядок черт: <a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. Примеры: <a href="https://tatoeba.org" style="color:inherit">Tatoeba</a>, CC BY 2.0 FR. Данные сокращены и переработаны; словарь в таком виде распространяется по CC BY-SA 4.0. Переводы с пометкой «перевод Claude» и часть примеров написал Claude.</p></section>
+  </div></div>
+  <div class="sc" id="cardV" hidden><div class="in" id="card"></div></div>
+</main>
+<main id="terms" hidden><div class="in">
+  <h2 class="h">Мои слова</h2>
+  <p>Слова хранятся только на этом устройстве. Если удалить приложение, они пропадут, поэтому иногда сохраняйте копию.</p>
+  <div class="row" style="margin-bottom:18px"><button id="exp">Сохранить копию</button><input type="file" id="file" accept=".json,application/json"><label class="pick" for="file">Загрузить копию</label></div>
+  <form id="add" class="row">
+    <input type="text" id="addJa" lang="ja" placeholder="Слово по-японски" aria-label="Слово по-японски" style="flex:1 1 160px" autocomplete="off">
+    <input type="text" id="addRu" placeholder="Перевод" aria-label="Перевод" style="flex:1 1 160px" autocomplete="off">
+    <button class="main">Добавить</button>
+  </form>
+  <section id="newBox" hidden><div id="newL"></div></section>
+  <input type="text" id="find" placeholder="Найти среди моих слов" aria-label="Найти среди моих слов" autocomplete="off" style="margin-top:22px">
+  <div id="okL"></div>
+  <p id="okE"></p>
+</div></main>
+<script>
+{
+const FILES={"best.json":["81bd9a0f37",39014],"core-0.json":["1134fe2263",5383479],"core-1.json":["5b3b803049",4710674],"ex.json":["f7f62c2807",3233340],"extra-0.json":["ee66bff755",4632891],"extra-1.json":["2635c391a6",4884919],"extra-2.json":["9bd7350d26",5048261],"k0.json":["246ae74de3",436093],"k1.json":["2e0512500b",440484],"k10.json":["6c8ebdb479",474857],"k11.json":["54d67fa2bd",467256],"k12.json":["5762dff813",443297],"k13.json":["1dc26f6011",428292],"k14.json":["8d7ab33002",441368],"k15.json":["888430a961",460610],"k2.json":["d1efaec0f6",468977],"k3.json":["b65d03155a",450000],"k4.json":["f2dced3328",440716],"k5.json":["dc90a5e845",396019],"k6.json":["41b0f5aded",453104],"k7.json":["3304cae3f0",412766],"k8.json":["d1209cea9f",458738],"k9.json":["d01500c0f9",459019]};
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return true}catch{return null}};
+const note=t=>{$('note').hidden=!t;$('note').firstElementChild.textContent=t||''};
+$('noteX').onclick=()=>note('');
+const running=false, blocks=[];
+/* мои слова: на этом устройстве */
+const terms=new Map(); try{for(const t of JSON.parse(pref('words')||'[]'))terms.set(t.id,t)}catch{}
+const save=()=>queueMicrotask(()=>{ if(!pref('words',JSON.stringify([...terms.values()])))note('Не удалось сохранить слово: на устройстве нет места или запрещено хранение.') });
+const sorted=()=>[...terms.values()].sort((a,b)=>(b.at||0)-(a.at||0));
+const putTerm=t=>{ const {id,...d}=t; terms.set(id,t); save('lists/terms/'+id,d) };
+const norm=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
+const addTerm=(x,ok,src)=>{ const ja=String(x.ja||'').trim().slice(0,120), ru=String(x.ru||'').trim().slice(0,240); if(!ja||!ru)return false;
+  const same=[...terms.values()].find(t=>norm(t.ja)===norm(ja));
+  if(same){ if(!ok||same.ru===ru&&same.ok)return false; putTerm({...same,ru,ok:true,at:Date.now()}); return true }
+  putTerm({id:uid(),ja,ru,kana:String(x.kana||'').slice(0,120),note:String(x.note||'').slice(0,240),ok:!!ok,src:src||'',at:Date.now()}); return true };
+const rows=new Map();
+function termRow(t){
+  let r=rows.get(t.id);
+  if(!r){ r=el('div','term'); const b=el('b'); b.lang='ja'; r.name=b;
+    const box=el('div','edit'); r.inp=el('input'); r.inp.type='text'; r.inp.id='t-'+t.id; box.append(r.inp);
+    const acts=el('div','acts'); r.yes=el('button','','Верно'); r.del=el('button','quiet','Удалить'); acts.append(r.yes,r.del); r.append(b,box,acts);
+    const cur=()=>terms.get(t.id);
+    r.yes.onclick=()=>{ const v=r.inp.value.trim(); if(v){putTerm({...cur(),ru:v,ok:true,at:Date.now()});drawTerms()} };
+    r.inp.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();r.yes.click()} };
+    r.inp.onchange=()=>{ const v=r.inp.value.trim(),c=cur(); if(c&&v&&v!==c.ru)putTerm({...c,ru:v}) };
+    r.del.onclick=()=>{ if(r.del.dataset.s){terms.delete(t.id);save('lists/terms/'+t.id);drawTerms()} else {r.del.dataset.s=1;r.del.textContent='Точно?';setTimeout(()=>{delete r.del.dataset.s;r.del.textContent='Удалить'},3000)} };
+    rows.set(t.id,r);
+  }
+  r.name.textContent=t.ja; const sub=[t.kana,t.note].filter(Boolean).join(' · '); if(sub)r.name.append(el('small','',sub));
+  r.inp.setAttribute('aria-label','Перевод: '+t.ja);
+  if(document.activeElement!==r.inp)r.inp.value=t.ru; r.yes.hidden=!!t.ok; return r;
+}
+const fill=(box,list)=>{ const want=list.map(termRow); if(want.length!==box.children.length||want.some((r,i)=>box.children[i]!==r)){ const f=document.activeElement; box.replaceChildren(...want); if(f?.id&&box.contains(f))f.focus() } };
+function drawTerms(){
+  const all=sorted(), q=norm($('find').value), fresh=all.filter(t=>!t.ok), ok=all.filter(t=>t.ok), hit=ok.filter(t=>!q||norm(t.ja+t.ru+t.kana).includes(q));
+  $('cnt').textContent=all.length?(fresh.length?ok.length+' + '+fresh.length:ok.length):'';
+  $('newBox').hidden=!fresh.length; fill($('newL'),fresh.slice(0,100)); fill($('okL'),hit.slice(0,200));
+  $('okE').hidden=!!hit.length; $('okE').textContent=ok.length?'Ничего не найдено.':'Пока пусто. Найдите слово в словаре и нажмите «+».';
+}
+$('find').oninput=drawTerms;
+$('add').onsubmit=e=>{ e.preventDefault(); if(addTerm({ja:$('addJa').value,ru:$('addRu').value},true,'вручную')){ $('addJa').value=$('addRu').value='';$('addJa').focus();drawTerms() } };
+
+const grams=s=>{const n=norm(s),g=new Set;for(let i=0;i<n.length-1;i++)g.add(n.slice(i,i+2));return g};
+const like=(a,b)=>{const x=grams(a),y=grams(b);let n=0;for(const g of x)if(y.has(g))n++;return 2*n/(x.size+y.size||1)};
+function press(n,f){ n.tabIndex=0; n.setAttribute('role','button'); n.onclick=f; n.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();f(e)} } }
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+/* ---------- японско-русский словарь ----------
+   dict/core.json: слова с русским переводом или частые, по убыванию частоты; dict/extra.json: редкие, без русского.
+   Строка: написания, чтения, часть речи, пометы, частота 0-63, «пишут каной», русский (¦ между значениями), английский */
+const hira=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const ROM={}; 'a あ i い u う e え o お ka か ki き ku く ke け ko こ sa さ shi し su す se せ so そ ta た chi ち tsu つ te て to と na な ni に nu ぬ ne ね no の ha は hi ひ fu ふ he へ ho ほ ma ま mi み mu む me め mo も ya や yu ゆ yo よ ra ら ri り ru る re れ ro ろ wa わ wo を ga が gi ぎ gu ぐ ge げ go ご za ざ ji じ zu ず ze ぜ zo ぞ da だ de で do ど ba ば bi び bu ぶ be べ bo ぼ pa ぱ pi ぴ pu ぷ pe ぺ po ぽ kya きゃ kyu きゅ kyo きょ sha しゃ shu しゅ sho しょ cha ちゃ chu ちゅ cho ちょ nya にゃ nyu にゅ nyo にょ hya ひゃ hyu ひゅ hyo ひょ mya みゃ myu みゅ myo みょ rya りゃ ryu りゅ ryo りょ gya ぎゃ gyu ぎゅ gyo ぎょ ja じゃ ju じゅ jo じょ bya びゃ byu びゅ byo びょ pya ぴゃ pyu ぴゅ pyo ぴょ fa ふぁ fi ふぃ fe ふぇ fo ふぉ ti てぃ di でぃ she しぇ che ちぇ je じぇ vu ゔ'.split(' ').forEach((x,i,a)=>{if(i%2)ROM[a[i-1]]=x});
+const KAN={}; for(const k in ROM)KAN[ROM[k]]=k; KAN['ぢ']='ji';KAN['づ']='zu';
+Object.assign(ROM,{si:'し',tu:'つ',hu:'ふ',zi:'じ',sya:'しゃ',syu:'しゅ',syo:'しょ',tya:'ちゃ',tyu:'ちゅ',tyo:'ちょ',zya:'じゃ',zyu:'じゅ',zyo:'じょ',jya:'じゃ',jyu:'じゅ',jyo:'じょ'});
+/* недописанный хвост отбрасываем: «zaik» ищет «ざい» */
+function toKana(t){ let r=''; t=t.replace(/ō/g,'ou').replace(/ū/g,'uu').replace(/[\s'-]/g,'');
+  for(let i=0;i<t.length;){ let n=3; for(;n;n--)if(ROM[t.slice(i,i+n)]&&t.slice(i,i+n).length===n)break; if(n){r+=ROM[t.slice(i,i+n)];i+=n;continue}
+    if(t[i]===t[i+1]&&t[i]!=='n'||t.startsWith('tch',i)){r+='っ';i++} else if(t[i]==='n'||t[i]==='m'&&/[bpm]/.test(t[i+1]||'')){r+=i+1<t.length||t.length===1?'ん':'';if(t[i+1]==='n'&&!/[aiueoy]/.test(t[i+2]||'')){r+=i+2>=t.length?'ん':'';i++}i++} else return i>=t.length-2?r:'' } return r }
+function toRom(t){ t=hira(t); let r='',dbl=false; for(let i=0;i<t.length;){ if(t[i]==='っ'){dbl=true;i++;continue} if(t[i]==='ー'){r+=r.slice(-1);i++;continue} if(t[i]==='ん'){r+='n';i++;continue}
+  const two=KAN[t.slice(i,i+2)], k=t.length>i+1&&two||KAN[t[i]]||t[i]; r+=(dbl?(k.startsWith('ch')?'t':k[0]):'')+k; dbl=false; i+=t.length>i+1&&two?2:1 } return r }
+
+let E=[],keys=[],hay=[],nCore=0,byForm=null,dictP=null,extraP=null,exP=null,ready=false;
+/* файлы словаря лежат в памяти устройства; из интернета берём только то, чего там ещё нет */
+const STORE='slovar-dict', url=f=>new URL('dict/'+f+'?v='+FILES[f][0],location.href).href;
+async function grab(f){ let c=null; try{c=await caches.open(STORE); const h=await c.match(url(f)); if(h)return h}catch{} const r=await fetch(url(f)); if(!r.ok)throw 0; if(c)await c.put(url(f),r.clone()).catch(()=>{}); return r }
+async function getJson(f){ const p=Object.keys(FILES).filter(x=>x.startsWith(f.replace('.json','-'))); if(!p.length)return (await grab(f)).json(); const a=[]; for(const x of p)for(const l of await (await grab(x)).json())a.push(l); return a }
+const rest=()=>new Promise(r=>setTimeout(r,0));
+async function addLines(a,ru){ for(let i=0;i<a.length;i++){ const l=a[i]; E.push(l); const c=l.indexOf('\t',l.indexOf('\t')+1); keys.push(hira(' '+l.slice(0,c).replace('\t',' ')+' '));
+    if(ru)hay.push(';'+l.split('\t')[6].toLowerCase().replace(/ё/g,'е').replace(/\([^()]*\)|[[\]]/g,'').replace(/\s*[;,¦()]\s*/g,';').trim()+';'); if(i%8000===7999)await rest() } byForm=null }
+const dst=t=>{$('dSt').hidden=!t;$('dSt').textContent=t||''};
+function loadDict(){ return dictP??=(async()=>{ try{ dst('Загружаю словарь…'); await addLines(await getJson('core.json',n=>dst('Загружаю словарь: '+(n/1e6).toFixed(1)+' МБ')),true); nCore=E.length; ready=true; dst(''); drawRec(); search(); loadExtra(); }
+  catch{ dictP=null; dst('Словарь не загрузился. Проверьте интернет и откройте вкладку ещё раз.'); throw 0 } })().catch(()=>{}) }
+function loadExtra(){ return extraP??=getJson('extra.json').then(a=>addLines(a,false)).then(()=>{ if($('cardV').hidden)search(true) }).catch(()=>{extraP=null}) }
+
+const isK=c=>/[\p{Script=Han}々]/u.test(c), store=k=>{try{return JSON.parse(pref(k)||'')||null}catch{return null}};
+const aiRu=new Map(store('airu')||[]); /* русский от Claude для слов без перевода */
+const wkey=(k,r)=>k+'|'+r;
+function entry(i){ const [k,r,pos,tag,sc,uk,ru,en,ai]=E[i].split('\t'), K=k?k.split(' '):[],R=r.split(' ');
+  const o={k:K,r:R,pos,tags:tag?tag.split(', '):[],sc:+sc,uk:!!uk,ru:ru?ru.split('¦'):[],en:en?en.split('¦'):[],rare:i>=nCore,ai:!!ai}; o.head=uk||!K.length?R[0]:K[0];
+  if(!o.ru.length){ const a=aiRu.get(wkey(o.head,R[0])); if(a){o.ru=[a];o.ai=true} } if(o.sc>=40)o.tags.unshift('частое'); return o }
+const mineOf=t=>{ index(); const i=byForm.get(hira(t.ja)), o=i!=null?entry(i):{k:[t.ja],r:t.kana?[t.kana]:[],pos:'',tags:[],sc:0,ru:[],en:[],head:t.ja}; o.head=t.ja; o.ru=[t.ru,...(o.ai?[]:o.ru.filter(x=>x!==t.ru))]; o.ai=false; o.tags=['моё слово',...o.tags]; return o };
+/* краткий перевод: без грамматических помет словаря */
+const tidy=x=>x.replace(/\(?\((?:тж\.|тк\.|чаще|ср\.|редко|перен\.|кн\.|обр\.|связ\.)\)\s*(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+\)?)?/gu,'').replace(/\(\(+/g,'(').replace(/\)\)+/g,')').replace(/^[\s);,.]+|[\s(;,]+$/g,'').replace(/\s+/g,' ');
+function brief(o){ const p=o.ru.flatMap(x=>x.split(/;\s*(?![^(]*\))/)).filter(x=>!/^\((?:ср|см|связ)|【/.test(x)).map(tidy).filter(Boolean); const a=p.filter(x=>!/^\(～/.test(x)); return [...new Set((a.length?a:p).slice(0,4))].join('; ').slice(0,160) }
+
+/* ---- поиск ---- */
+/* в словаре глаголы обычно несовершенного вида: «остановить» ищем и как «останавливать» */
+const PAIR={привет:'здравствуйте',купить:'покупать',взять:'брать',сказать:'говорить',положить:'класть',прийти:'приходить',уйти:'уходить',пойти:'идти',помочь:'помогать',начать:'начинать',понять:'понимать',дать:'давать',нажать:'нажимать',найти:'находить',лечь:'ложиться',сесть:'садиться',упасть:'падать',принести:'приносить',привезти:'привозить',отвезти:'отвозить',перенести:'переносить',вернуть:'возвращать',ошибиться:'ошибаться',забыть:'забывать',встать:'вставать',устать:'уставать',успеть:'успевать',поймать:'ловить',зажечь:'зажигать',отрезать:'резать',спросить:'спрашивать',ответить:'отвечать',пожалуйста:'прошу'};
+function kin(w){ const r=new Set(PAIR[w]?[PAIR[w]]:[]); let m;
+  if(w.length>4&&(m=w.match(/^(.+?)(ить|ать|ять|еть|ыть|нуть)(ся)?$/))){ const [,a,e,z='']=m, soft={в:'вл',п:'пл',б:'бл',м:'мл',с:'ш',з:'ж',т:'ч',д:'ж'}, l=a.slice(-1), b=[a]; if(soft[l])b.push(a.slice(0,-1)+soft[l]); if(l==='д')b.push(a+'жд'.slice(1),a.slice(0,-1)+'жд'); if(l==='т')b.push(a.slice(0,-1)+'щ');
+    for(const x of [...b]){ const y=x.replace(/о([^аеиоуыэюя]+)$/,'а$1'); if(y!==x)b.push(y) }
+    for(const x of b)for(const f of e==='ыть'?['ывать']:e==='нуть'?['ать','ивать','гивать']:['ять','ать','ивать','ывать'])r.add(x+f+z);
+    if(/рать$/.test(w))r.add(w.replace(/рать$/,'ирать')); if(/нять$/.test(w))r.add(w.replace(/нять$/,'нимать')); const p=w.match(/^(?:по|на|вы|за|про|при|с|из|у)([^аеиоуыэюя].{3,})$/); if(p)r.add(p[1]) }
+  if(w.length>4&&/[^аеиоуыэюя]о$/.test(w)){r.add(w.slice(0,-1)+'ый');r.add(w.slice(0,-1)+'ий')} r.delete(w); return r }
+function find(q){
+  const s=q.normalize('NFKC').trim().toLowerCase(), out=[], seen=new Map(); if(!s)return out;
+  if(/[а-яё]/.test(s)){ const go=(w,less=0)=>{ const ex=';'+w+';',st=';'+w,sp=' '+w; for(let i=0;i<nCore;i++){ const h=hay[i]; if(h.indexOf(w)<0)continue; let p,v; if((p=h.indexOf(ex))>=0)v=70; else if((p=h.indexOf(st))>=0)v=32; else if((p=h.indexOf(sp))>=0)v=6; else continue;
+        let n=0; for(let j=h.indexOf(';');j<p&&n<7;j=h.indexOf(';',j+1))n++; if(less&&v<32)continue; const sc=v-less-n*6+ +E[i].split('\t',5)[4], was=seen.get(i); if(was){was[0]=Math.max(was[0],sc)} else {const x=[sc,i];seen.set(i,x);out.push(x)} } };
+    const w=s.replace(/ё/g,'е'); go(w); for(const x of kin(w))go(x,14); for(let c=1;c<3&&!out.length&&w.length-c>3;c++)go(w.slice(0,-c)); }
+  else { const lat=/^[a-zōū\s'-]+$/.test(s), w=lat?toKana(s):hira(s).replace(/\s+/g,''); if(!w)return out;
+    const ex=' '+w+' ',st=' '+w; for(let i=0;i<keys.length;i++){ const k=keys[i]; if(k.indexOf(w)<0)continue; let p,v; if(k.indexOf(ex)>=0)v=200; else if((p=k.indexOf(st))>=0)v=90-4*Math.min(15,k.indexOf(' ',p+1)-p-st.length); else if(!lat&&w.length>1||isK(w))v=5; else continue;
+      if(i>=nCore)v-=25; out.push([v+ +E[i].split('\t',5)[4],i]) } }
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,60).map(x=>x[1]) }
+
+/* ---- слова в фразе: самое длинное совпадение с учётом форм ---- */
+function index(){ if(byForm)return; byForm=new Map(); for(let i=0;i<keys.length;i++){ const p=E[i].split('\t',6), nk=p[0]?p[0].split(' ').length:0; keys[i].trim().split(/\s+/).forEach((f,j)=>{ const own=j<nk||!nk||p[5], was=byForm.get(f);
+    if(was==null||own&&i<nCore&&+p[4]>0&&byForm.get('~'+f)){ byForm.set(f,i); own?byForm.delete('~'+f):byForm.set('~'+f,1) } }) } }
+const ROW={u:'うくぐすつぬぶむる',i:'いきぎしちにびみり',a:'わかがさたなばまら',e:'えけげせてねべめれ',o:'おこごそとのぼもろ'};
+const back=(t,row)=>{ const i=ROW[row].indexOf(t.slice(-1)); return i<0?[]:[t.slice(0,-1)+ROW.u[i]] };
+const TE=[[/っ[てた]$/,'うつる'],[/ん[でだ]$/,'むぶぬ'],[/い[てた]$/,'く'],[/い[でだ]$/,'ぐ'],[/し[てた]$/,'す']];
+function base0(t){ const r=[]; let m;
+  if(m=t.match(/^(.+?)(?:ませんでした|ましょう|ました|ません|まして|ます|なさい|ながら|たい|そう)$/))r.push(m[1]+'る',...back(m[1],'i'));
+  for(const [x,e] of TE)if(x.test(t))for(const c of e)r.push(t.slice(0,-2)+c);
+  if(/[てた]$/.test(t))r.push(t.slice(0,-1)+'る');
+  if(m=t.match(/^(.+?)(?:なかった|なくて|ないで|ない|ず|せる|せて|れる|れて|れた)$/))r.push(m[1]+'る',...back(m[1],'a'),m[1].replace(/ら$/,'る'));
+  if(m=t.match(/^(.+)(?:ば|る)$/))r.push(...back(m[1],'e')); if(m=t.match(/^(.+)う$/))r.push(...back(m[1],'o')); if(m=t.match(/^(.+)(?:よう|ろ)$/))r.push(m[1]+'る'); r.push(...back(t,'e'),...back(t,'i'));
+  if(m=t.match(/^(.+?)(?:くなかった|くない|かった|ければ|くて|く|さ)$/))r.push(m[1]+'い'); return r }
+function words(text){ index(); const t=text, out=[]; for(let i=0;i<t.length;){ if(!/[\p{L}々ー]/u.test(t[i])){i++;continue} let hit=null;
+    const su=t.slice(i).match(/^し(?:ないでください|ないで|てください|ていました|ています|ている|てい|ました|ません|ましょう|ます|なければ|ない|よう|て|た)/); if(su&&byForm.has('する')){out.push({i:byForm.get('する'),a:i,b:i+su[0].length-(su[0].endsWith('ください')?4:0)});i=out.at(-1).b;continue}
+    for(let n=Math.min(12,t.length-i);n&&!hit;n--){ const w=hira(t.slice(i,i+n)); let x=byForm.get(w); const kan=[...t.slice(i,i+n)].some(isK);
+      if(x!=null&&!kan&&/^[ぁ-ん]+$/.test(t.slice(i,i+n))&&(x>=nCore||byForm.get('~'+w)||!E[x].split('\t',2).join(' ').includes(t.slice(i,i+n))))x=null; /* случайные совпадения каной не берём */
+      if(x==null&&n>(kan?1:3))for(const b of base0(w)){ const y=byForm.get(b); if(y!=null&&y<nCore&&(kan||!byForm.get('~'+b))&&/гл\.|прил/.test(E[y].split('\t',3)[2])){x=y;break} }
+      if(x!=null)hit={i:x,a:i,b:i+n} }
+    if(hit){out.push(hit);i=hit.b} else i++ } return out }
+
+async function wordTap(e,node){ const text=node.textContent; let at=-1; const tn=node.firstChild;
+  if(e.clientX!=null&&tn?.nodeType===3){ const r=document.createRange(); for(let i=0;i<text.length&&at<0;i++){ r.setStart(tn,i);r.setEnd(tn,i+1); for(const q of r.getClientRects())if(e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top-3&&e.clientY<=q.bottom+3){at=i;break} } }
+  const from=view; tab('dic'); showList(); await loadDict(); if(!ready)return; await loadExtra(); const ws=words(text), w=ws.find(x=>at>=x.a&&at<x.b);
+  const list=[...new Set(ws.map(x=>x.i))].map(entry); if(w)openCard(list,list.findIndex(o=>wkey(o.head,o.r[0])===(e=>wkey(e.head,e.r[0]))(entry(w.i))),from); else { $('q').value=text; search() } }
+
+/* ---- строки списка ---- */
+const known=o=>[...terms.values()].some(t=>norm(t.ja)===norm(o.head));
+function plusBtn(o){ const b=el('button','plus'); const set=()=>{ const k=known(o); b.textContent=k?'✓':'+'; b.classList.toggle('in',k); b.setAttribute('aria-label',k?'Уже в моих словах: '+o.head:'Добавить в мои слова: '+o.head) }; set();
+  b.onclick=()=>{ if(known(o)){note('«'+o.head+'» уже есть в моих словах.');return} const ru=brief(o); if(!ru){note('Сначала дождитесь перевода.');return} addTerm({ja:o.head,kana:o.r[0]||'',ru},true,'словарь'); drawTerms(); set() }; return b }
+function row(o,open){ const d=el('div','w'), g=el('button','go'), h=el('span','hd',o.head); h.lang='ja'; g.append(h);
+  const rd=o.uk&&o.k.length?o.k[0]:o.r[0]===o.head?'':o.r[0]; if(rd||o.r[0])g.append(el('span','rd',[rd,toRom(o.r[0]||'')].filter(Boolean).join(' · ')));
+  const tr=el('span','tr'); o.trEl=tr; paintTr(o); g.append(tr); for(const t of o.tags.slice(0,4))g.append(el('span','tag',t)); if(o.ai)g.append(el('span','tag','перевод Claude')); g.onclick=open; d.append(g,plusBtn(o)); return d }
+function paintTr(o){ o.trEl.replaceChildren(); if(o.pos)o.trEl.append(el('b','',o.pos+' ')); o.trEl.append(brief(o)||(o.en[0]?'англ.: '+o.en[0]:'')) }
+let shown=[], sNo=0;
+function showRows(list,head){ shown=list; const mk=(o,i)=>row(o,()=>openCard(list,i)); $('res').replaceChildren(...list.slice(0,20).map(mk)); $('more').hidden=list.length<=20; $('more').onclick=()=>{ $('more').hidden=true; $('res').append(...list.slice(20).map((o,i)=>row(o,()=>openCard(list,i+20)))) }; if(head){const h=el('h2','sub',head);const b=el('div');b.append(...$('res').children);$('res').append(h,b)} }
+function search(soft){ const q=$('q').value.trim(); $('qx').hidden=!$('q').value; $('home').hidden=!!q; const no=++sNo; if(!q){shown=[];$('more').hidden=true;dst('');$('res').replaceChildren();return} if(!ready)return;
+  let ids=find(q), head=''; if(!ids.length&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(q)){ ids=[...new Set(words(q).map(x=>x.i))]; head='Слова из фразы' }
+  const n=norm(q), my=sorted().filter(t=>t.ok&&norm(t.ja+' '+t.ru+' '+(t.kana||'')).includes(n)).slice(0,5), mk=new Set(my.map(t=>norm(t.ja)));
+  const list=[...my.map(mineOf),...ids.map(entry).filter(o=>!mk.has(norm(o.head)))];
+  showRows(list,list.length?head:''); if(!soft)$('listV').scrollTop=0; dst(list.length?'':extraP&&keys.length===nCore?'Ищу среди редких слов…':'В словаре такого слова нет.'); }
+let tq=0; $('q').oninput=()=>{ showList(); clearTimeout(tq); tq=setTimeout(search,70) }; $('q').onkeydown=e=>{ if(e.key==='Enter')$('q').blur() };
+$('qx').onclick=()=>{ $('q').value='';showList();search();$('q').focus() };
+/* недавние */
+function drawRec(){ const l=(store('rec')||[]).slice(0,12).map(([h,r])=>{ index(); const i=byForm.get(hira(h)); return i==null?null:entry(i) }).filter(Boolean); $('recT').hidden=!l.length; $('rec').replaceChildren(...l.map((o,i)=>row(o,()=>openCard(l,i)))) }
+
+/* ---- карточка ---- */
+let backTo=null, cardNo=0;
+function showList(){ cardNo++; $('cardV').hidden=true; $('listV').hidden=false; backTo=null }
+function speak(t){ if(running){note('Остановите прослушивание, иначе приложение услышит само себя.');return} const S=window.speechSynthesis, v=S?.getVoices()||[], ja=v.find(x=>/^ja/i.test(x.lang));
+  if(S&&(ja||!v.length&&IOS)){ S.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='ja-JP'; if(ja)u.voice=ja; u.rate=.9; S.speak(u); return }
+  note(IOS?'Нет японского голоса. Скачайте его в настройках телефона: «Универсальный доступ», раздел с озвучиванием текста, «Голоса», «Японский».':'На этом устройстве нет японского голоса. Добавьте японскую речь в настройках языка Windows.') }
+window.speechSynthesis?.getVoices();
+const btn=(t,f,c)=>{const b=el('button',c||'',t);b.onclick=f;return b};
+const kCache={}; const kanji=async c=>{ const n=c.codePointAt(0)%16; try{return (await(kCache[n]??=getJson('k'+n+'.json')))[c]}catch{delete kCache[n];return null} };
+const box1=l=>{const d=el('div');d.append(...l);return d};
+function openCard(list,i,from){ const o=list[i]; if(!o)return; const no=++cardNo; if(from)backTo=from; $('listV').hidden=true;$('cardV').hidden=false;$('cardV').scrollTop=0; const C=$('card');
+  const nav=el('div','nav'), prev=btn('←',()=>openCard(list,i-1)), next=btn('→',()=>openCard(list,i+1)); prev.disabled=!i;next.disabled=i>=list.length-1; prev.setAttribute('aria-label','Предыдущее слово');next.setAttribute('aria-label','Следующее слово'); prev.className=next.className='quiet';
+  const mid=el('div','row'); mid.append(prev,el('span','',(i+1)+' из '+list.length),next); nav.append(btn(backTo==='talk'?'‹ К разговору':'‹ Назад',()=>{ const b=backTo; showList(); drawRec(); if(b==='talk')tab('talk') },'quiet'),mid);
+  const top=el('div','cen'), big=el('div','big',o.head); big.lang='ja'; big.style.setProperty('--fs',Math.min(30,84/[...o.head].length)+'vw'); top.append(big);
+  if(o.r[0]&&o.r[0]!==o.head){const k=el('div','kana',o.r.join('、'));k.lang='ja';top.append(k)} if(o.r[0])top.append(el('div','',toRom(o.r[0])));
+  const other=o.k.filter(x=>x!==o.head); if(other.length){const p=el('div','','Также пишут: '+other.join('、'));p.style.color='var(--soft)';top.append(p)}
+  const pos=el('div'); if(o.pos)pos.append(el('b','',o.pos+' ')); for(const t of o.tags)pos.append(el('span','tag',t)); top.append(pos);
+  const mean=el('div','mean'); const paint=()=>{ const L=o.ru.map(tidy).filter(Boolean); mean.replaceChildren(); if(L.length===1)mean.append(L[0]); else if(L.length){const ol=el('ol');for(const x of L.slice(0,12))ol.append(el('li','',x));mean.append(ol)} else mean.append(o.en[0]?'англ.: '+o.en.join('; '):'Перевода пока нет.'); if(o.ai)mean.append(document.createElement('br'),el('span','tag','перевод Claude')) }; paint();
+  const bts=el('div','bts'), ks=el('div'); ks.id='ks'; ks.hidden=true; const chars=[...new Set([...o.head])].filter(c=>/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々]/u.test(c));
+  const kb=btn('Как пишется',()=>{ ks.hidden=!ks.hidden; kb.setAttribute('aria-expanded',!ks.hidden); if(!ks.hidden)strokes(ks,chars,chars.find(isK)||chars[0]); else ks.stop?.() });
+  const add=btn('',()=>{ if(known(o))return; const ru=brief(o); if(!ru)return; addTerm({ja:o.head,kana:o.r[0]||'',ru},true,'словарь');drawTerms();lab() },'main'), lab=()=>{ const k=known(o); add.textContent=k?'В моих словах ✓':'Добавить в мои слова'; add.disabled=k }; lab();
+  bts.append(btn('Послушать',()=>speak(o.r[0]||o.head)),kb,add); top.append(mean,bts);
+  const parts=el('section'), exs=el('section'), ai=el('section'); C.replaceChildren(nav,top,ks,parts,exs,ai);
+  /* по иероглифам */
+  const hs=[...new Set([...o.head,...(o.uk?o.k[0]||'':'')])].filter(isK).slice(0,8);
+  if(hs.length)Promise.all(hs.map(kanji)).then(a=>{ if(no!==cardNo)return; const l=a.map((x,j)=>{ if(!x)return null; const d=el('div','w'),g=el('button','go'),h=el('span','hd',hs[j]);h.lang='ja'; g.append(h,el('span','rd',[x[0].replace(/ /g,'、'),x[1].replace(/ /g,'、')].filter(Boolean).join(' · ')),el('span','tr',brief({ru:[x[2]]}).slice(0,90)||(x[3]?'англ.: '+x[3]:''))); g.onclick=()=>{ if(!chars.includes(hs[j]))chars.push(hs[j]); ks.hidden=false; strokes(ks,chars,hs[j]); ks.scrollIntoView({block:'center'}) }; const go=btn('Слова',()=>{ $('q').value=hs[j];showList();search() }); d.append(g,go); return d }).filter(Boolean); if(l.length)parts.append(el('h2','sub','Подробнее'),box1(l)) });
+  /* примеры: свои фразы, затем готовые или от Claude; открытая база только запасной вариант */
+  const st=/гл\.$|прил\.$/.test(o.pos)&&o.head.length>1&&/[ぁ-ん]$/.test(o.head)?o.head.slice(0,-1):o.head;
+  showEx(o,st,exs,()=>no===cardNo);
+  const rec=(store('rec')||[]).filter(x=>x[0]!==o.head); rec.unshift([o.head,o.r[0]]); pref('rec',JSON.stringify(rec.slice(0,30))) }
+/* dict/best.json: «слово, ситуация, японский, русский»; aiex: примеры Claude, сохранённые на устройстве */
+let bestP=null; const aiEx=new Map(store('aiex')||[]);
+const best=()=>bestP??=getJson('best.json').then(a=>{ const m=new Map(); for(const x of a){ const [w,t,j,r]=x.split('\t'); m.has(w)?m.get(w).push([j,r,t]):m.set(w,[[j,r,t]]) } return m }).catch(()=>{bestP=null;return new Map()});
+/* из базы берём фразы средней длины, непохожие друг на друга */
+async function baseEx(st){ if(st.length<2&&!isK(st))return []; const a=await(exP??=getJson('ex.json')).catch(()=>{exP=null;return[]}), l=[]; for(const x of a){ const c=x.indexOf(st); if(c<0||c>=x.indexOf('\t'))continue; const p=x.split('\t'); if(p[0].length>=8&&p[0].length<=40)l.push([Math.abs(p[0].length-20)+(/トム|メアリー|ボブ|ジョン/.test(p[0])?12:0),p]) }
+  l.sort((x,y)=>x[0]-y[0]); const out=[]; for(const [,p] of l.slice(0,300)){ if(out.every(q=>like(q[0].replace(st,''),p[0].replace(st,''))<.25&&q[0].slice(-3)!==p[0].slice(-3)))out.push(p); if(out.length>3)break } return out }
+async function showEx(o,st,host,live){
+  const key=wkey(o.head,o.r[0]), own=st.length>1||isK(st)?blocks.filter(b=>b.st==='ok'&&b.ru&&b.ja.includes(st)).slice(-2).reverse().map(b=>[b.ja,b.ru,'Из разговора']):[];
+  const draw=(l,by,wait,more)=>{ if(!live())return; const all=[...own,...l]; host.replaceChildren(el('h2','sub','Примеры')); if(all.length)host.append(box1(all.map(x=>exRow(...x)))); if(by&&l.length){const p=el('p','',by);p.style.cssText='font-size:14px;color:var(--soft);margin:8px 0 0';host.append(p)} if(wait)host.append(el('p','',wait)); if(more){const b=btn(more,()=>gen(l,by));b.style.marginTop='12px';host.append(b)} };
+  const BY='Примеры написал Claude. В них возможны неточности.', BASE='Примеры из открытой базы Tatoeba.';
+  const m=await best(), ready=aiEx.get(key)||m.get(o.head)||o.k.map(k=>m.get(k)).find(Boolean); if(!live())return;
+  if(ready)return draw(ready,BY); const base=await baseEx(st); draw(base,BASE,base.length?'':'Примеров для этого слова пока нет.') }
+function exRow(j,r,t){ const d=el('div','w'), g=el('div','go'), h=el('span','hd ex',j); h.lang='ja'; press(h,e=>wordTap(e,h)); h.style.cursor='pointer'; if(t)g.append(el('span','tag',t)); g.append(h,el('span','tr',r)); const s=btn('▶',()=>speak(j)); s.setAttribute('aria-label','Послушать пример'); d.append(g,s); return d }
+
+/* ---- порядок черт ---- */
+async function strokes(host,chars,c){ host.stop?.(); const x=await kanji(c), no=host.no=(host.no||0)+1; const pk=el('div','bts pk'); pk.style.margin='0 0 10px'; if(chars.length>1)for(const y of chars){ const b=btn(y,()=>strokes(host,chars,y)); b.setAttribute('aria-pressed',y===c); pk.append(b) }
+  if(!x?.[4]?.length){host.replaceChildren(pk,el('p','cen','Для этого знака нет схемы черт.'));return}
+  const N='http://www.w3.org/2000/svg', sv=(t,a)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);return e}, svg=sv('svg',{viewBox:'0 0 109 109',role:'img','aria-label':'Порядок черт: '+c}); svg.append(sv('path',{class:'g',d:'M54.5 2V107M2 54.5H107',fill:'none'}));
+  const ps=x[4].map(d=>{const p=sv('path',{class:'p',d,pathLength:1});svg.append(p);return p}), nums=x[4].map((d,i)=>{ const m=d.match(/[-\d.]+/g), t=sv('text',{x:Math.max(1,m[0]-7),y:Math.max(7,m[1]-1)}); t.textContent=i+1; svg.append(t); return t });
+  let n=0,tm=0; const inf=el('span'); const set=(k,mv)=>{ n=k; ps.forEach((p,i)=>p.setAttribute('class','p'+(i<n?' on':'')+(i===n-1&&n<ps.length+1?' now':'')+(i===n-1&&mv?' mv':''))); nums.forEach((t,i)=>t.style.display=i<n?'':'none'); inf.textContent=n+' из '+ps.length };
+  const stop=host.stop=()=>clearTimeout(tm), play=()=>{ stop(); set(0); const step=()=>{ if(host.no!==no||!host.isConnected||n>=ps.length)return; set(n+1,true); tm=setTimeout(step,800) }; tm=setTimeout(step,250) };
+  const b1=btn('←',()=>{stop();set(Math.max(0,n-1))}), b2=btn('→',()=>{stop();set(Math.min(ps.length,n+1),true)}); b1.setAttribute('aria-label','Предыдущая черта');b2.setAttribute('aria-label','Следующая черта');
+  const r=el('div','bts'); r.style.margin='10px 0 0'; r.style.alignItems='center'; r.append(b1,inf,b2,btn('Повторить',play)); host.replaceChildren(pk,svg,r); play() }
+
+let view='dic';
+function tab(t){ view=t; $('terms').hidden=t!=='terms'; $('dic').hidden=t!=='dic'; $('tabDict').setAttribute('aria-selected',t==='dic'); $('tabTerms').setAttribute('aria-selected',t==='terms'); if(t==='dic')loadDict() }
+$('tabTerms').onclick=()=>tab('terms');
+$('tabDict').onclick=()=>{ if(view==='dic')showList(); tab('dic'); if(!$('q').value&&!IOS)$('q').focus() };
+/* копия слов в файл и обратно */
+$('exp').onclick=async()=>{ if(!terms.size){note('Пока нечего сохранять.');return} const f=new File([JSON.stringify({slovar:1,words:[...terms.values()]},null,1)],'moi-slova-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+  if(IOS&&navigator.canShare?.({files:[f]})){ try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return} }
+  const a=el('a'); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000) };
+$('file').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f)return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.words))throw 0; let n=0; for(const t of d.words)if(t&&typeof t==='object'&&addTerm(t,true,'копия'))n++; drawTerms(); note(n?'Загружено слов: '+n+'.':'Новых слов в этой копии нет.') }catch{ note('Это не похоже на копию слов из этого словаря.') } };
+/* хранение словаря на устройстве */
+const off=$('off'), say=(...p)=>{ off.hidden=!p.length; off.replaceChildren(...p.map(x=>typeof x==='string'?el('p','',x):x)) };
+const home=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let keeping=false;
+async function keepAll(){ if(keeping)return; keeping=true; const mb=n=>(n/1e6).toFixed(0), all=Object.values(FILES).reduce((a,x)=>a+x[1],0); let c;
+  try{ if(!('serviceWorker' in navigator)||!window.caches)throw 0; c=await caches.open(STORE) }catch{ say('Этот браузер не умеет хранить словарь. Откройте страницу в Safari, Chrome или Edge.'); keeping=false; return }
+  let have=0; const need=[]; for(const f in FILES)(await c.match(url(f)))?have+=FILES[f][1]:need.push(f);
+  try{ const bar=el('progress'); bar.max=all; for(const f of need){ bar.value=have; say('Сохраняю словарь на устройство: '+mb(have)+' из '+mb(all)+' МБ. Не закрывайте страницу.',bar); await grab(f); if(!await c.match(url(f)))throw Error('full'); have+=FILES[f][1] }
+    await navigator.serviceWorker.ready; const ok=new Set(Object.keys(FILES).map(url)); for(const r of await c.keys())if(!ok.has(r.url))await c.delete(r);
+    navigator.storage?.persist?.().catch(()=>{});
+    if(home)need.length?say('Готово. Словарь работает без интернета.'):say(); else say('Готово. Словарь сохранён и открывается без интернета.',IOS?'Чтобы появилась иконка: внизу Safari нажмите «Поделиться», затем «На экран „Домой“». Потом один раз откройте иконку при включённом интернете.':'Чтобы появилась иконка: нажмите значок установки справа в адресной строке Chrome или Edge.') }
+  catch(e){ const b=btn('Продолжить',()=>keepAll(),'main'); say(e?.message==='full'?'Не хватает места на устройстве. Освободите около 100 МБ и продолжите.':'Словарь сохранён не полностью: '+mb(have)+' из '+mb(all)+' МБ. Нужен интернет.',b) } keeping=false }
+addEventListener('online',keepAll);
+drawTerms(); tab('dic');
+(async()=>{ try{await navigator.serviceWorker?.register('sw.js')}catch{} await loadDict(); await extraP; keepAll() })();
+}
+</script>
+</body>
+</html>
